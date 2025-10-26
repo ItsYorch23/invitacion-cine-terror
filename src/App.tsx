@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Ghost, Skull, Lock, Eye, Heart, Film, Moon, Volume2, VolumeX } from 'lucide-react';
+import { Eye, Heart, Film, Moon, Volume2, VolumeX, Sparkles, Crown, Music } from 'lucide-react';
 
 const HorrorEscapeGame = () => {
   const [stage, setStage] = useState(0);
@@ -8,42 +8,96 @@ const HorrorEscapeGame = () => {
   const [hint, setHint] = useState('');
   const [attempts, setAttempts] = useState(0);
   const [audioEnabled, setAudioEnabled] = useState(false);
+  const [isCorrect, setIsCorrect] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
   const audioContextRef = useRef<AudioContext | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
   const romanticMusicRef = useRef<HTMLAudioElement | null>(null);
 
   const stages = [
     {
-      title: "La Habitación Oscura",
-      description: "Has despertado en una habitación oscura. Una voz susurra: 'Para salir, debes descifrar el código...'",
-      question: "¿Cuántas letras tiene la palabra que representa nuestro sentimiento más fuerte?",
-      answer: "4",
-      hint: "Piensa en lo que sientes por mí... 💕",
-      icon: Ghost
+      title: "El Susurro del Corazón",
+      description: "Una luz tenue ilumina un pergamino antiguo. Las letras brillan con un resplandor plateado formando dos nombres destinados a encontrarse...",
+      question: "¿Cuántas letras tiene el nombre de quien te invita a esta aventura?",
+      answer: "5",
+      hint: "El nombre de quien te ama... Jorge tiene 5 letras 💫",
+      icon: Heart,
+      color: "from-slate-900 via-purple-900 to-indigo-950",
+      accent: "text-purple-400",
+      textColor: "text-purple-100",
+      borderColor: "border-purple-400"
     },
     {
-      title: "El Espejo Maldito",
-      description: "Frente a ti aparece un espejo antiguo. Las letras flotan formando una palabra invertida: 'ROMA'",
-      question: "¿Qué palabra ves realmente en el espejo?",
-      answer: "amor",
-      hint: "Lee al revés... como en un espejo 🪞",
-      icon: Eye
+      title: "El Calendario Encantado",
+      description: "Un calendario mágico aparece flotando ante ti. Una fecha específica brilla con luz dorada, marcando el inicio de nuestra historia...",
+      question: "¿Qué día de enero comenzó nuestra aventura juntos? (solo el número)",
+      answer: "24",
+      hint: "El día más especial de enero... cuando nos cuadramos 💕",
+      icon: Sparkles,
+      color: "from-indigo-950 via-pink-900 to-rose-950",
+      accent: "text-pink-400",
+      textColor: "text-pink-100",
+      borderColor: "border-pink-400"
     },
     {
-      title: "La Caja de los Susurros",
-      description: "Una caja cerrada tiene un candado con letras. Escuchas: 'Somos dos letras que se unen como ustedes dos...'",
-      question: "¿Qué dos letras representan nuestras iniciales juntas?",
-      answer: "jt",
-      hint: "Nuestras iniciales unidas, sin espacio ni símbolos",
-      icon: Lock
+      title: "La Montaña de los Secretos",
+      description: "Entre la niebla aparece un lugar mágico donde todo comenzó. Un glamping rodeado de naturaleza, donde una pregunta cambió todo...",
+      question: "¿Cómo se llama el refugio donde inició nuestra historia de amor? (dos palabras)",
+      answer: "la montaña",
+      hint: "Refugio __ ________ ... donde te pedí que fueras mía 🏔️",
+      icon: Moon,
+      color: "from-emerald-950 via-teal-900 to-cyan-950",
+      accent: "text-emerald-300",
+      textColor: "text-emerald-100",
+      borderColor: "border-emerald-400"
     },
     {
-      title: "El Portal del Cine",
-      description: "Una puerta se abre mostrando sillas de cine. Una pregunta final aparece en la pantalla...",
-      question: "¿Qué tipo de películas vamos a ver esta noche?",
-      answer: "terror",
-      hint: "Como este juego... 🎬👻",
-      icon: Film
+      title: "El Espejo del Alma",
+      description: "Un espejo de cristal refleja tu imagen, pero susurra un nombre especial. Es el apodo más tierno que solo yo te digo...",
+      question: "¿Cómo te llamo cariñosamente, mi amor?",
+      answer: "mi mona",
+      hint: "Mi _____ ... el apodo más dulce 🐒💕",
+      icon: Eye,
+      color: "from-rose-950 via-orange-900 to-amber-950",
+      accent: "text-orange-300",
+      textColor: "text-orange-100",
+      borderColor: "border-orange-400"
+    },
+    {
+      title: "El Ogro de Nuestros Recuerdos",
+      description: "Una pantalla emerge de la oscuridad. Una película animada que siempre nos hace reír juntos. Un ogro verde que encontró su verdadero amor...",
+      question: "¿Cuál es tu película animada favorita que vimos juntos?",
+      answer: "shrek",
+      hint: "Un ogro verde con una princesa... 🟢👑",
+      icon: Film,
+      color: "from-lime-950 via-green-900 to-emerald-950",
+      accent: "text-lime-300",
+      textColor: "text-lime-100",
+      borderColor: "border-lime-400"
+    },
+    {
+      title: "Las Notas del Corazón",
+      description: "Una guitarra española aparece flotando. Las cuerdas comienzan a sonar melodías que nos acompañan. Un cantante que siempre ponemos...",
+      question: "¿Quién es tu cantante favorito que escuchamos juntos?",
+      answer: "melendi",
+      hint: "Un cantante español que canta al amor... 🎸🎵",
+      icon: Volume2,
+      color: "from-blue-950 via-indigo-900 to-violet-950",
+      accent: "text-blue-300",
+      textColor: "text-blue-100",
+      borderColor: "border-blue-400"
+    },
+    {
+      title: "El Símbolo de Nuestro Amor",
+      description: "En el aire brilla un emoji especial. No es rojo, no es rosa... es único, como lo nuestro. Representa la pureza de nuestro amor...",
+      question: "¿Qué emoji de corazón representa nuestra relación? (escribe el color)",
+      answer: "gris",
+      hint: "Un corazón único y especial... 🩶",
+      icon: Crown,
+      color: "from-gray-900 via-slate-800 to-zinc-900",
+      accent: "text-gray-300",
+      textColor: "text-gray-100",
+      borderColor: "border-gray-400"
     }
   ];
 
@@ -68,21 +122,26 @@ const HorrorEscapeGame = () => {
     const playDrone = () => {
       const osc = ctx.createOscillator();
       const oscGain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
       
       osc.type = 'sine';
-      osc.frequency.value = 55;
+      osc.frequency.value = 55 + Math.random() * 20;
+      filter.type = 'lowpass';
+      filter.frequency.value = 200;
+      filter.Q.value = 10;
       oscGain.gain.value = 0;
       
-      osc.connect(oscGain);
+      osc.connect(filter);
+      filter.connect(oscGain);
       oscGain.connect(gainNode);
       
-      oscGain.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 0.5);
-      oscGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 4);
+      oscGain.gain.linearRampToValueAtTime(0.03, ctx.currentTime + 1);
+      oscGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 6);
       
       osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + 4);
+      osc.stop(ctx.currentTime + 6);
       
-      setTimeout(playDrone, 4000);
+      setTimeout(playDrone, 6000);
     };
 
     playDrone();
@@ -90,7 +149,7 @@ const HorrorEscapeGame = () => {
 
   useEffect(() => {
     if (shake) {
-      const timer = setTimeout(() => setShake(false), 500);
+      const timer = setTimeout(() => setShake(false), 600);
       return () => clearTimeout(timer);
     }
   }, [shake]);
@@ -99,22 +158,27 @@ const HorrorEscapeGame = () => {
     const currentStage = stages[stage];
     
     if (input.toLowerCase().trim() === currentStage.answer.toLowerCase()) {
+      setIsCorrect(true);
+      setShowSuccess(true);
       setInput('');
       setHint('');
       setAttempts(0);
       
       setTimeout(() => {
+        setShowSuccess(false);
+        setIsCorrect(false);
         if (stage < stages.length - 1) {
           setStage(stage + 1);
         } else {
           setStage(stage + 1);
         }
-      }, 500);
+      }, 2000);
     } else {
       setShake(true);
       setAttempts(attempts + 1);
+      setIsCorrect(false);
       
-      if (attempts >= 2) {
+      if (attempts >= 1) {
         setHint(currentStage.hint);
       }
     }
@@ -139,12 +203,10 @@ const HorrorEscapeGame = () => {
 
   useEffect(() => {
     if (stage >= stages.length) {
-      // Detener música de terror
       if (gainNodeRef.current) {
         gainNodeRef.current.gain.value = 0;
       }
       
-      // Reproducir Chica Perfecta
       if (!romanticMusicRef.current) {
         const audio = new Audio('/ChicaPerfecta.mp3');
         audio.loop = true;
@@ -164,188 +226,302 @@ const HorrorEscapeGame = () => {
 
   if (stage >= stages.length) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-rose-100 via-pink-50 to-purple-100 flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-purple-50 flex items-center justify-center p-4 relative overflow-hidden">
         {romanticMusicRef.current && romanticMusicRef.current.paused && (
           <button
             onClick={() => romanticMusicRef.current?.play()}
-            className="absolute top-4 right-4 z-50 bg-pink-500 hover:bg-pink-600 text-white px-6 py-3 rounded-full shadow-lg transition-all animate-pulse flex items-center gap-2"
+            className="absolute top-6 right-6 z-50 bg-gradient-to-r from-rose-400 to-pink-400 hover:from-rose-500 hover:to-pink-500 text-white px-8 py-4 rounded-full shadow-lg transition-all animate-pulse hover:scale-105 active:scale-95 flex items-center gap-3"
           >
-            <Volume2 className="w-5 h-5" />
-            <span className="font-semibold">🎵 Reproducir "Chica Perfecta"</span>
+            <Volume2 className="w-6 h-6" />
+            <span className="font-semibold text-base">🎵 Reproducir Música</span>
           </button>
         )}
         
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 w-72 h-72 bg-pink-300 rounded-full blur-3xl animate-float"></div>
-          <div className="absolute bottom-10 right-10 w-96 h-96 bg-purple-300 rounded-full blur-3xl animate-float-delayed"></div>
-          <div className="absolute top-1/2 left-1/2 w-80 h-80 bg-rose-300 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute inset-0 opacity-30">
+          <div className="absolute top-20 left-20 w-64 h-64 bg-rose-200 rounded-full blur-3xl animate-float"></div>
+          <div className="absolute bottom-20 right-20 w-80 h-80 bg-pink-200 rounded-full blur-3xl animate-float-delayed"></div>
+          <div className="absolute top-1/3 right-1/3 w-72 h-72 bg-purple-200 rounded-full blur-3xl animate-pulse"></div>
         </div>
 
-        <div className="max-w-3xl w-full relative z-10 animate-fade-in">
-          <div className="bg-white bg-opacity-90 backdrop-blur-lg rounded-3xl shadow-2xl overflow-hidden border border-pink-200">
-            <div className="bg-gradient-to-r from-pink-500 via-rose-500 to-purple-500 p-8 relative overflow-hidden">
-              <div className="absolute inset-0 opacity-20">
+        <div className="max-w-2xl w-full relative z-10 animate-fade-in">
+          <div className="bg-white rounded-3xl shadow-xl overflow-hidden border-2 border-pink-100">
+            
+            {/* Header romántico */}
+            <div className="bg-gradient-to-br from-rose-100 via-pink-100 to-purple-100 p-10 relative overflow-hidden">
+              <div className="absolute inset-0 opacity-40">
                 <div className="absolute top-0 left-0 w-full h-full" style={{
-                  backgroundImage: `radial-gradient(circle, white 1px, transparent 1px)`,
-                  backgroundSize: '50px 50px'
+                  backgroundImage: `radial-gradient(circle, rgba(255,182,193,0.3) 1px, transparent 1px)`,
+                  backgroundSize: '30px 30px'
                 }}></div>
               </div>
               
               <div className="relative z-10 text-center">
-                <Heart className="w-20 h-20 mx-auto text-white mb-4 animate-heartbeat" />
-                <h1 className="text-5xl font-bold text-white mb-2" style={{fontFamily: "'Playfair Display', serif"}}>
+                <div className="inline-block relative mb-4">
+                  <Heart className="w-16 h-16 mx-auto text-rose-400 animate-heartbeat drop-shadow-lg" />
+                  <div className="absolute -top-2 -right-2">
+                    <Sparkles className="w-6 h-6 text-pink-400 animate-pulse" />
+                  </div>
+                </div>
+                <h1 className="text-4xl font-bold text-rose-600 mb-2" style={{fontFamily: "'Playfair Display', serif"}}>
                   Para Mi Reina
                 </h1>
-                <div className="flex items-center justify-center gap-2 text-white text-lg">
-                  <span className="opacity-90">👑</span>
-                  <span className="opacity-90">J & T</span>
-                  <span className="opacity-90">👑</span>
+                <div className="flex items-center justify-center gap-2 text-pink-500">
+                  <span className="text-2xl">👑</span>
+                  <span className="font-semibold text-lg">J 🩶 T</span>
+                  <span className="text-2xl">👑</span>
                 </div>
               </div>
             </div>
 
-            <div className="p-10">
-              <div className="space-y-6 text-gray-700 text-lg leading-relaxed" style={{fontFamily: "'Georgia', serif"}}>
-                <div className="relative">
-                  <div className="absolute -left-4 top-0 text-6xl text-pink-300 opacity-50">"</div>
-                  <p className="relative z-10 pl-4">
-                    Hoy te escribo esta carta con el corazón mi reina, para invitarte a una noche de cine juntos. Sé que hemos tenido muchos altibajos, porque ambos no hemos estado al 100, pero hoy quiero que recuerdes lo mucho que te amo y quiero que también te sientas feliz y estés fuera de las obligaciones.
-                  </p>
+            {/* Contenido de la carta */}
+            <div className="p-8">
+              <div className="space-y-6">
+                
+                {/* Imagen de la pareja */}
+                <div className="flex justify-center mb-6">
+                  <div className="relative">
+                    <div className="absolute inset-0 bg-gradient-to-br from-pink-200 to-rose-200 rounded-2xl blur-xl opacity-50"></div>
+                    <img 
+                      src="/Tatiana.jpeg" 
+                      alt="Jorge y Tatiana" 
+                      className="relative w-64 h-64 object-cover rounded-2xl border-4 border-white shadow-xl"
+                    />
+                    <div className="absolute -top-3 -right-3 bg-white rounded-full p-2 shadow-lg">
+                      <Heart className="w-6 h-6 text-rose-400 animate-heartbeat" />
+                    </div>
+                    <div className="absolute -bottom-3 -left-3 bg-white rounded-full p-2 shadow-lg">
+                      <Sparkles className="w-6 h-6 text-pink-400 animate-pulse" />
+                    </div>
+                  </div>
                 </div>
 
-                <div className="bg-gradient-to-r from-pink-50 to-purple-50 p-6 rounded-2xl border-l-4 border-pink-400 shadow-sm">
-                  <p className="text-2xl font-semibold text-center bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
-                    Nos vemos esta noche en nuestra cita J&T
-                  </p>
+                {/* Mensaje principal */}
+                <div className="bg-gradient-to-br from-rose-50 to-pink-50 p-6 rounded-2xl border border-pink-200">
+                  <div className="flex items-start gap-3">
+                    <span className="text-4xl">💌</span>
+                    <div className="text-gray-700 text-base leading-relaxed flex-1 space-y-3" style={{fontFamily: "'Georgia', serif"}}>
+                      <p>
+                        Mi amor, esta carta te la escribo con el corazón pensando plenamente en vos. Quiero invitarte a una noche de cine juntos. Sé que no todo ha sido fácil. Hemos pasado por días bajos, por momentos donde ambos hemos estado cansados, confundidos, o incluso heridos.
+                      </p>
+                      <p>
+                        Pero aun así, aquí estoy, porque a pesar de todo, mi amor por vos sigue creciendo cada vez más y quiero que hoy dejemos las preocupaciones atrás, y recordemos lo bonito que es simplemente estar juntos disfrutando de una buena película de miedo jeje.
+                      </p>
+                      <p>
+                        Quiero verte sonreír mi mona linda, quiero que te sientas tranquila, amada y si esta noche te lo puedo dar, estaré muy feliz porque siempre es lo que quiero mi amor, aunque sientas que no lo haga. Estos días estuve mal y quiero compensarlo aunque no esté en mi 100%.
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="text-center py-4">
-                  <p className="text-3xl font-bold bg-gradient-to-r from-rose-500 to-pink-500 bg-clip-text text-transparent mb-2">
-                    Te amo mi amor
+                {/* Caja principal de la cita */}
+                <div className="bg-white p-6 rounded-2xl shadow-md border-2 border-rose-200">
+                  <div className="flex items-center justify-center gap-3 mb-4">
+                  </div>
+                  <p className="text-2xl font-bold text-center text-rose-600 leading-relaxed mb-2" style={{fontFamily: "'Playfair Display', serif"}}>
+                    Nos vemos esta noche
                   </p>
-                  <div className="flex justify-center gap-2 text-2xl">
+                  <p className="text-center text-pink-500 text-lg font-semibold">
+                    en nuestra cita especial
+                  </p>
+                  <div className="flex justify-center gap-2 mt-4 text-xl">
                     <span className="animate-bounce">🩶</span>
                     <span className="animate-bounce" style={{animationDelay: '0.1s'}}>💕</span>
                     <span className="animate-bounce" style={{animationDelay: '0.2s'}}>✨</span>
                   </div>
                 </div>
-              </div>
 
-              <div className="mt-8 pt-6 border-t border-pink-200">
-                <div className="flex items-center justify-center gap-4 text-purple-600">
-                  <Film className="w-10 h-10 animate-bounce" />
-                  <span className="text-xl font-semibold">¡Nos vemos en el cine!</span>
-                  <span className="text-2xl animate-bounce" style={{animationDelay: '0.15s'}}>🍿</span>
+                {/* Detalles del plan */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-gradient-to-br from-rose-50 to-pink-50 p-4 rounded-xl text-center border border-pink-200">
+                    <Film className="w-10 h-10 mx-auto text-rose-400 mb-2" />
+                    <p className="text-sm font-semibold text-gray-700">Películas de</p>
+                    <p className="text-base font-bold text-rose-600">Terror</p>
+                  </div>
+                  <div className="bg-gradient-to-br from-pink-50 to-purple-50 p-4 rounded-xl text-center border border-pink-200">
+                    <span className="text-3xl block mb-1">🍿</span>
+                    <p className="text-sm font-semibold text-gray-700">Muchos</p>
+                    <p className="text-base font-bold text-pink-600">Snacks</p>
+                  </div>
                 </div>
+
+                {/* Mensaje de amor */}
+                <div className="text-center py-4">
+                  <p className="text-3xl font-bold text-rose-500 mb-3" style={{fontFamily: "'Playfair Display', serif"}}>
+                    Te amo mi amor
+                  </p>
+                  <p className="text-gray-600 text-sm italic">- Tu Choquito que te ama 🩶</p>
+                </div>
+
+                {/* Info adicional */}
+                <div className="bg-gradient-to-r from-purple-50 via-pink-50 to-rose-50 p-4 rounded-xl">
+                  <div className="flex items-center justify-center gap-6 flex-wrap text-sm">
+                    <div className="flex items-center gap-2">
+                      <Moon className="w-5 h-5 text-purple-400" />
+                      <span className="text-gray-700 font-medium">Esta noche</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Music className="w-5 h-5 text-pink-400" />
+                      <span className="text-gray-700 font-medium">Con Melendi</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Heart className="w-5 h-5 text-rose-400" />
+                      <span className="text-gray-700 font-medium">Mucho amor</span>
+                    </div>
+                  </div>
+                </div>
+
               </div>
             </div>
 
-            <div className="bg-gradient-to-r from-pink-100 to-purple-100 px-10 py-6 flex items-center justify-center gap-8">
-              <div className="text-center">
-                <Moon className="w-6 h-6 mx-auto text-purple-500 mb-1" />
-                <p className="text-sm text-gray-600">Esta noche</p>
-              </div>
-              <div className="text-center">
-                <Heart className="w-6 h-6 mx-auto text-pink-500 mb-1" />
-                <p className="text-sm text-gray-600">Con amor</p>
-              </div>
-              <div className="text-center">
-                <Film className="w-6 h-6 mx-auto text-rose-500 mb-1" />
-                <p className="text-sm text-gray-600">Cine de terror</p>
-              </div>
-            </div>
           </div>
         </div>
       </div>
     );
   }
 
-  const CurrentIcon = stages[stage].icon;
+  const currentStage = stages[stage];
+  const CurrentIcon = currentStage.icon;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-red-950 to-black flex items-center justify-center p-4 relative overflow-hidden">
+    <div className={`min-h-screen bg-gradient-to-b ${currentStage.color} flex items-center justify-center p-4 relative overflow-hidden`}>
       <button
         onClick={toggleAudio}
-        className="absolute top-4 right-4 z-50 bg-red-900 hover:bg-red-800 text-white p-3 rounded-full shadow-lg transition-all"
+        className="absolute top-6 right-6 z-50 bg-gradient-to-br from-black/70 to-gray-900/70 hover:from-black/90 hover:to-gray-900/90 text-white p-4 rounded-2xl shadow-2xl transition-all backdrop-blur-md border-2 border-white/20 hover:scale-105 active:scale-95"
         title={audioEnabled ? "Silenciar" : "Activar Sonido"}
       >
-        {audioEnabled ? <Volume2 className="w-6 h-6" /> : <VolumeX className="w-6 h-6" />}
+        {audioEnabled ? (
+          <Volume2 className="w-6 h-6 animate-pulse" />
+        ) : (
+          <VolumeX className="w-6 h-6" />
+        )}
       </button>
 
       <div className="absolute inset-0 opacity-20">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-red-900/20 to-black/20"></div>
+        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-transparent via-black/30 to-black/50"></div>
+        <div className="absolute inset-0" style={{
+          backgroundImage: `
+            radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.3) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.3) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.2) 0%, transparent 70%)
+          `,
+        }}></div>
+        <div className="absolute inset-0 opacity-30" style={{
+          backgroundImage: `radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px)`,
+          backgroundSize: '50px 50px'
+        }}></div>
       </div>
 
-      <div className={`max-w-md w-full bg-gray-900 bg-opacity-95 rounded-lg shadow-2xl border-2 border-red-900 p-8 relative z-20 backdrop-blur-sm ${shake ? 'animate-shake' : ''}`}>
-        <div className="absolute inset-0 rounded-lg shadow-glow animate-pulse-glow"></div>
+      {showSuccess && (
+        <div className="absolute inset-0 flex items-center justify-center z-40 animate-fade-in backdrop-blur-sm">
+          <div className="bg-gradient-to-br from-white via-green-50 to-emerald-50 backdrop-blur-xl rounded-3xl p-10 text-center shadow-2xl border-4 border-green-400 max-w-md mx-4">
+            <div className="relative">
+              <div className="absolute inset-0 bg-green-400 blur-3xl opacity-30 animate-pulse"></div>
+              <Sparkles className="relative w-20 h-20 mx-auto text-green-500 mb-4 animate-bounce" strokeWidth={2} />
+            </div>
+            <h2 className="text-4xl font-bold text-green-600 mb-3" style={{fontFamily: "'Playfair Display', serif"}}>
+              ¡Correcto! ✨
+            </h2>
+            <p className="text-gray-700 text-lg font-medium">Has descubierto el secreto...</p>
+            <div className="flex justify-center gap-2 mt-4 text-2xl">
+              <span className="animate-bounce">💚</span>
+              <span className="animate-bounce" style={{animationDelay: '0.1s'}}>✨</span>
+              <span className="animate-bounce" style={{animationDelay: '0.2s'}}>🎉</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className={`max-w-lg w-full bg-gradient-to-br from-gray-900/95 to-black/95 rounded-3xl shadow-2xl border-2 ${currentStage.borderColor} p-8 relative z-20 backdrop-blur-xl ${shake ? 'animate-shake' : ''} ${isCorrect ? 'animate-glow-correct' : ''}`}>
+        <div className={`absolute inset-0 rounded-3xl opacity-30 ${currentStage.accent}`} style={{
+          boxShadow: '0 0 60px currentColor',
+          filter: 'blur(40px)'
+        }}></div>
         
         <div className="relative z-10">
-          <div className="text-center mb-6">
-            <CurrentIcon className="w-16 h-16 mx-auto text-red-600 animate-pulse-intense" />
-            <div className="flex justify-center gap-2 mt-4">
+          <div className="text-center mb-8">
+            <div className="relative inline-block">
+              <div className={`absolute inset-0 ${currentStage.accent} blur-2xl opacity-50 animate-pulse`}></div>
+              <CurrentIcon className={`relative w-24 h-24 ${currentStage.accent} animate-float drop-shadow-2xl`} strokeWidth={1.5} />
+            </div>
+            <div className="flex justify-center gap-2 mt-6">
               {stages.map((_, idx) => (
                 <div
                   key={idx}
-                  className={`w-3 h-3 rounded-full transition-all ${
-                    idx === stage ? 'bg-red-600 animate-pulse scale-125' : idx < stage ? 'bg-red-800' : 'bg-gray-700'
+                  className={`h-2 rounded-full transition-all duration-500 ${
+                    idx === stage 
+                      ? `w-12 ${currentStage.accent.replace('text-', 'bg-')} shadow-lg` 
+                      : idx < stage 
+                        ? `w-8 ${currentStage.accent.replace('text-', 'bg-')} opacity-50` 
+                        : 'w-2 bg-gray-700'
                   }`}
                 />
               ))}
             </div>
           </div>
 
-          <h2 className="text-2xl font-bold text-red-500 mb-4 text-center tracking-wide">
-            {stages[stage].title}
+          <h2 className={`text-4xl font-bold ${currentStage.textColor} mb-4 text-center tracking-wide drop-shadow-lg`} style={{fontFamily: "'Playfair Display', serif"}}>
+            {currentStage.title}
           </h2>
 
-          <p className="text-gray-300 mb-6 text-center leading-relaxed">
-            {stages[stage].description}
+          <p className="text-gray-300 mb-8 text-center leading-relaxed text-base px-2">
+            {currentStage.description}
           </p>
 
-          <div className="bg-black bg-opacity-70 p-4 rounded-lg mb-6 border border-red-900">
-            <p className="text-red-400 text-center font-semibold">
-              {stages[stage].question}
+          <div className={`bg-gradient-to-br from-black/80 to-gray-900/80 p-6 rounded-2xl mb-8 border-2 ${currentStage.borderColor} shadow-2xl backdrop-blur-sm`}>
+            <p className={`${currentStage.textColor} text-center font-semibold text-lg leading-relaxed`}>
+              {currentStage.question}
             </p>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-5">
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="Escribe tu respuesta..."
-              className="w-full px-4 py-3 bg-gray-800 text-white border-2 border-red-900 rounded-lg focus:outline-none focus:border-red-600 transition-all"
+              className={`w-full px-6 py-4 bg-black/50 text-white placeholder-gray-500 border-2 ${currentStage.borderColor} rounded-2xl focus:outline-none focus:ring-4 focus:ring-white/20 transition-all shadow-xl text-lg backdrop-blur-sm`}
               autoFocus
             />
             
             <button
               onClick={handleCheck}
-              className="w-full bg-gradient-to-r from-red-700 to-red-900 hover:from-red-600 hover:to-red-800 text-white font-bold py-3 rounded-lg transition-all shadow-lg transform hover:scale-105"
+              className={`w-full bg-gradient-to-r ${currentStage.accent.replace('text-', 'from-')} ${currentStage.accent.replace('text-', 'to-').replace('-300', '-500').replace('-400', '-600')} hover:shadow-2xl text-white font-bold py-4 rounded-2xl transition-all transform hover:scale-[1.02] active:scale-95 text-lg shadow-xl`}
             >
-              Descifrar
+              <div className="flex items-center justify-center gap-3">
+                <Sparkles className="w-5 h-5" />
+                <span>Descifrar el Misterio</span>
+                <Sparkles className="w-5 h-5" />
+              </div>
             </button>
           </div>
 
           {hint && (
-            <div className="mt-4 p-3 bg-yellow-900 bg-opacity-40 border border-yellow-700 rounded-lg animate-fade-in">
-              <p className="text-yellow-400 text-sm text-center">
-                💡 Pista: {hint}
-              </p>
+            <div className="mt-6 p-5 bg-gradient-to-r from-amber-900/40 to-yellow-900/40 border-2 border-yellow-500/50 rounded-2xl animate-fade-in backdrop-blur-md shadow-xl">
+              <div className="flex items-start gap-3">
+                <span className="text-2xl">💡</span>
+                <p className="text-yellow-200 text-base font-medium flex-1 leading-relaxed">
+                  {hint}
+                </p>
+              </div>
             </div>
           )}
 
-          <div className="mt-6 text-center">
-            <Skull className="w-6 h-6 mx-auto text-gray-600" />
-            <p className="text-gray-500 text-xs mt-2">
-              Etapa {stage + 1} de {stages.length}
-            </p>
+          <div className="mt-8 pt-6 border-t border-gray-700/50 text-center">
+            <div className="flex items-center justify-center gap-2 mb-3">
+              <div className={`w-2 h-2 rounded-full ${currentStage.accent.replace('text-', 'bg-')} animate-pulse`}></div>
+              <p className="text-gray-400 text-sm font-medium">
+                Etapa {stage + 1} de {stages.length}
+              </p>
+              <div className={`w-2 h-2 rounded-full ${currentStage.accent.replace('text-', 'bg-')} animate-pulse`}></div>
+            </div>
           </div>
 
           {!audioEnabled && (
-            <div className="mt-4 text-center">
-              <p className="text-yellow-500 text-xs animate-pulse">
-                🔊 Haz clic en el icono superior para activar el audio
+            <div className="mt-4 text-center animate-pulse">
+              <p className="text-yellow-400 text-xs font-medium flex items-center justify-center gap-2">
+                <Volume2 className="w-4 h-4" />
+                Activa el audio para una experiencia completa
               </p>
             </div>
           )}
@@ -353,70 +529,61 @@ const HorrorEscapeGame = () => {
       </div>
 
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&display=swap');
+        
         @keyframes shake {
           0%, 100% { transform: translateX(0) rotate(0deg); }
           25% { transform: translateX(-10px) rotate(-2deg); }
           50% { transform: translateX(10px) rotate(2deg); }
-          75% { transform: translateX(-10px) rotate(-1deg); }
+          75% { transform: translateX(-8px) rotate(-1deg); }
         }
         .animate-shake {
-          animation: shake 0.3s ease-in-out;
+          animation: shake 0.5s ease-in-out;
         }
         
         @keyframes fade-in {
-          from { opacity: 0; transform: scale(0.95); }
-          to { opacity: 1; transform: scale(1); }
+          from { opacity: 0; transform: scale(0.95) translateY(10px); }
+          to { opacity: 1; transform: scale(1) translateY(0); }
         }
         .animate-fade-in {
-          animation: fade-in 0.8s ease-out;
+          animation: fade-in 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         @keyframes float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-10px); }
+          0%, 100% { transform: translateY(0) rotate(0deg); }
+          50% { transform: translateY(-20px) rotate(5deg); }
         }
         .animate-float {
-          animation: float 3s ease-in-out infinite;
+          animation: float 6s ease-in-out infinite;
         }
 
         @keyframes float-delayed {
-          0%, 100% { transform: translate(0, 0); }
-          33% { transform: translate(30px, -30px); }
-          66% { transform: translate(-20px, 20px); }
+          0%, 100% { transform: translate(0, 0) rotate(0deg); }
+          25% { transform: translate(30px, -30px) rotate(3deg); }
+          50% { transform: translate(-20px, 20px) rotate(-2deg); }
+          75% { transform: translate(15px, -15px) rotate(1deg); }
         }
         .animate-float-delayed {
           animation: float-delayed 20s ease-in-out infinite;
         }
 
-        @keyframes pulse-intense {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50% { opacity: 0.6; transform: scale(1.05); }
-        }
-        .animate-pulse-intense {
-          animation: pulse-intense 1.5s ease-in-out infinite;
-        }
-
-        @keyframes pulse-glow {
-          0%, 100% { box-shadow: 0 0 20px rgba(220, 38, 38, 0.3); }
-          50% { box-shadow: 0 0 40px rgba(220, 38, 38, 0.6); }
-        }
-        .animate-pulse-glow {
-          animation: pulse-glow 2s ease-in-out infinite;
-        }
-
         @keyframes heartbeat {
           0%, 100% { transform: scale(1); }
-          10% { transform: scale(1.1); }
+          10% { transform: scale(1.15); }
           20% { transform: scale(1); }
-          30% { transform: scale(1.15); }
+          30% { transform: scale(1.2); }
           40% { transform: scale(1); }
         }
         .animate-heartbeat {
           animation: heartbeat 2s ease-in-out infinite;
         }
 
-        .shadow-glow {
-          box-shadow: 0 0 20px rgba(220, 38, 38, 0.5);
+        @keyframes glow-correct {
+          0%, 100% { box-shadow: 0 0 30px rgba(34, 197, 94, 0.6), 0 0 60px rgba(34, 197, 94, 0.3); }
+          50% { box-shadow: 0 0 50px rgba(34, 197, 94, 0.9), 0 0 100px rgba(34, 197, 94, 0.5); }
+        }
+        .animate-glow-correct {
+          animation: glow-correct 0.8s ease-in-out 3;
         }
       `}</style>
     </div>
